@@ -1,17 +1,43 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-void copy_file(FILE *dest , FILE *src);
+int copy_file(char *dest , char *src);
 
 int main(){
-  FILE *psrc = fopen("src.txt", "r");
-  FILE *pdest = fopen("dest.txt", "w");
-
-  copy_file(pdest, psrc);
-
-
+  if (copy_file("dest.txt", "src.txt") != 0) {
+     return 1;
+  }
   return 0;
 }
 
 
-void copy_file(FILE *dest , FILE *src);
+int copy_file(char *dest , char *src){
+  FILE *psrc = fopen(src, "r");
+  if(!psrc){
+    return -1;
+  }
+
+  FILE *pdest = fopen(dest, "w");
+  if(!pdest){
+    fclose(psrc);
+    return -1;
+  }
+
+  char buf[4096];
+  size_t n;
+
+  while ((n = fread(buf, 1, sizeof(buf), psrc)) > 0) {
+    if (fwrite(buf, 1, n, pdest) != n) {
+      fclose(psrc);
+      fclose(pdest);
+      return -1;
+    }
+  }
+
+  fclose(psrc);
+  if (fclose(pdest) != 0) {
+      return -1;
+  }
+
+  return 0;
+}
